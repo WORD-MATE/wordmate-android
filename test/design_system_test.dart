@@ -28,6 +28,31 @@ void main() {
     expect(bold.height, style.height);
   });
 
+  test('Elevation은 Figma blur를 Flutter sigma로 바꿔 넣는다', () {
+    final shadow = AppElevation.e04.single;
+    expect(shadow.offset, const Offset(0, 14));
+    expect(shadow.color.a, closeTo(0.35, 0.001));
+    // Figma blur 32 → sigma 16
+    expect(shadow.blurSigma, closeTo(16, 0.001));
+    expect(AppElevation.e01, isEmpty);
+  });
+
+  test('Figma 핸들 변환은 상자 비율과 무관하게 정규화 좌표로 색 위치를 정한다', () {
+    const handles = FigmaGradientHandles(Offset(0, 0.27), Offset(1, 0.73));
+    for (final bounds in [const Rect.fromLTWH(0, 0, 1172, 62), const Rect.fromLTWH(20, 40, 335, 160)]) {
+      final toGradient = Matrix4.inverted(handles.transform(bounds)!);
+      // centerLeft→centerRight 그라데이션에서의 위치(0~1)
+      double t(double u, double v) {
+        final p = MatrixUtils.transformPoint(toGradient, Offset(bounds.left + u * bounds.width, bounds.top + v * bounds.height));
+        return (p.dx - bounds.left) / bounds.width;
+      }
+
+      expect(t(0, 0.27), closeTo(0, 1e-9));
+      expect(t(1, 0.73), closeTo(1, 1e-9));
+      expect(t(0.5, 0.5), closeTo(0.5, 1e-9));
+    }
+  });
+
   testWidgets('테마로 앱을 그릴 수 있다', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: const Scaffold(body: Text('WORD MATE'))));
     expect(find.text('WORD MATE'), findsOneWidget);

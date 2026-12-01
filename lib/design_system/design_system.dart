@@ -3,5 +3,7 @@ library;
 
 export 'theme.dart';
 export 'tokens/colors.dart';
+export 'tokens/elevation.dart';
+export 'tokens/gradients.dart';
 export 'tokens/spacing.dart';
 export 'tokens/typography.dart';

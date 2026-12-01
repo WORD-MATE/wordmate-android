@@ -13,7 +13,7 @@ import 'colors.dart';
 /// Text('단어팩', style: AppText.title18.extraBold); // ExtraBold
 /// ```
 abstract final class AppText {
-  /// 시안 폰트. 폰트 파일(assets/fonts)을 추가하기 전에는 시스템 폰트로 대체된다.
+  /// 시안 폰트. 파일은 assets/fonts, 굵기 400~900을 pubspec.yaml에 등록했다.
   static const fontFamily = 'Pretendard';
 
   /// 본문 계열 기본 자간(px).
