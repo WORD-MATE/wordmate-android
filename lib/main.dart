@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'design_system/design_system.dart';
+
 void main() {
   runApp(const WordMateApp());
 }
@@ -9,10 +11,11 @@ class WordMateApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'WORD MATE',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: Text('WORD MATE'))),
+      theme: buildAppTheme(),
+      home: const Scaffold(body: Center(child: Text('WORD MATE'))),
     );
   }
 }
