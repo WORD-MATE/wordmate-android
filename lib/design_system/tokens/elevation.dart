@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 /// Figma "Wordmate / Elevation" 효과 스타일.
@@ -10,11 +11,27 @@ import 'package:flutter/painting.dart';
 /// Container(decoration: BoxDecoration(color: Colors.white, boxShadow: AppElevation.e04));
 /// ```
 abstract final class AppElevation {
-  /// 01 · 흰 배경 시안에서는 그림자가 보이지 않는다(값 미확인).
-  static const List<BoxShadow> e01 = [];
+  /// 01 · TODO(design): 값 미확인. 흰 배경 시안에서는 그림자가 보이지 않아 측정하지 못했다.
+  ///
+  /// Figma에서 값을 확인하기 전까지는 그림자 없이 그려지고, 디버그 빌드에서 경고를 한 번 출력한다.
+  static List<BoxShadow> get e01 => _unverified('e01');
 
-  /// 02 · 흰 배경 시안에서는 그림자가 보이지 않는다(값 미확인).
-  static const List<BoxShadow> e02 = [];
+  /// 02 · TODO(design): 값 미확인. 흰 배경 시안에서는 그림자가 보이지 않아 측정하지 못했다.
+  ///
+  /// Figma에서 값을 확인하기 전까지는 그림자 없이 그려지고, 디버그 빌드에서 경고를 한 번 출력한다.
+  static List<BoxShadow> get e02 => _unverified('e02');
+
+  static final _warned = <String>{};
+
+  static List<BoxShadow> _unverified(String name) {
+    assert(() {
+      if (_warned.add(name)) {
+        debugPrint('[AppElevation.$name] Figma 값이 아직 확인되지 않아 그림자 없이 그립니다.');
+      }
+      return true;
+    }());
+    return const [];
+  }
 
   /// 03 · 옅고 넓은 그림자. Figma: 0 14 32 / 12%
   static final e03 = [_figma(y: 14, blur: 32, alpha: 0.12)];

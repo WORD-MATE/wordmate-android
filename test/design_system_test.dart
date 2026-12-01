@@ -53,6 +53,23 @@ void main() {
     }
   });
 
+  test('Figma 핸들 변환은 세로 방향 핸들도 처리한다', () {
+    const handles = FigmaGradientHandles(Offset(0.5, 0), Offset(0.5, 1));
+    const bounds = Rect.fromLTWH(10, 20, 335, 160);
+    final m = handles.transform(bounds);
+    expect(m, isNotNull);
+    final toGradient = Matrix4.inverted(m!);
+    double t(double u, double v) {
+      final p = MatrixUtils.transformPoint(toGradient, Offset(bounds.left + u * bounds.width, bounds.top + v * bounds.height));
+      return (p.dx - bounds.left) / bounds.width;
+    }
+
+    expect(t(0.5, 0), closeTo(0, 1e-9));
+    expect(t(0.5, 1), closeTo(1, 1e-9));
+    // 같은 높이면 가로 위치와 상관없이 같은 색
+    expect(t(0, 0.3), closeTo(t(1, 0.3), 1e-9));
+  });
+
   testWidgets('테마로 앱을 그릴 수 있다', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: const Scaffold(body: Text('WORD MATE'))));
     expect(find.text('WORD MATE'), findsOneWidget);

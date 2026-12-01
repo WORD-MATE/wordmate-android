@@ -78,18 +78,23 @@ class FigmaGradientHandles extends GradientTransform {
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
     final d = end - start;
     final len2 = d.distanceSquared;
-    if (len2 == 0 || d.dx == 0 || bounds.isEmpty) return null;
+    assert(len2 > 0, 'FigmaGradientHandles: 시작점과 끝점이 같으면 방향을 정할 수 없다');
+    if (len2 == 0 || bounds.isEmpty) return null;
 
     // 화면 좌표 p를, centerLeft→centerRight 그라데이션에서 같은 색이 나오는 x' 로 보낸다.
     //   t  = ((p - 상자 좌상단) / 상자 크기 - start) · d / |d|²
-    //   x' = left + width · t,  y' = y
+    //   x' = left + width · t
+    // 색은 x' 에만 달려 있으므로 y' 는 행렬이 역행렬을 갖게만 고른다.
+    //   y' = -b·x + a·y  →  행렬식 a² + b² > 0 (세로 핸들처럼 a = 0 이어도 성립)
     final a = d.dx / len2;
     final b = d.dy * bounds.width / (bounds.height * len2);
     final c = bounds.left - a * bounds.left - b * bounds.top - bounds.width * (start.dx * d.dx + start.dy * d.dy) / len2;
     final toGradient = Matrix4.identity()
       ..setEntry(0, 0, a)
       ..setEntry(0, 1, b)
-      ..setEntry(0, 3, c);
+      ..setEntry(0, 3, c)
+      ..setEntry(1, 0, -b)
+      ..setEntry(1, 1, a);
     return Matrix4.inverted(toGradient);
   }
 }
