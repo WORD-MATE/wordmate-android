@@ -6,6 +6,7 @@ export 'components/content/app_learning.dart';
 export 'components/content/app_ranking.dart';
 export 'components/content/app_word_rows.dart';
 export 'components/controls/app_button.dart';
+export 'components/controls/app_chip_button.dart';
 export 'components/controls/app_selection.dart';
 export 'components/controls/app_text_field.dart';
 export 'components/navigation/app_layout.dart';

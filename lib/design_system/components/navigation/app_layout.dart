@@ -135,3 +135,61 @@ class AppBottomCta extends StatelessWidget {
     );
   }
 }
+
+/// Figma `App/Auth/Terms-row` (+ `-unchecked`) — 약관 동의 한 줄.
+///
+/// 원형 체크박스(22) · 약관 이름(Body 14 Medium) · 오른쪽 `>` (약관 보기). 최소 높이 44, 간격 10.
+class AppTermsRow extends StatelessWidget {
+  const AppTermsRow({super.key, required this.label, required this.checked, required this.onChanged, this.onOpen});
+
+  /// 예: `[필수] 서비스 이용약관`.
+  final String label;
+  final bool checked;
+  final ValueChanged<bool> onChanged;
+
+  /// 약관 전문 보기. null이면 `>`를 숨긴다.
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(
+            child: MergeSemantics(
+              child: InkWell(
+                onTap: () => onChanged(!checked),
+                borderRadius: AppRadius.all(AppRadius.r4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
+                  child: Row(
+                    spacing: AppSpacing.s10,
+                    children: [
+                      AppCheckbox(value: checked, onChanged: onChanged),
+                      Expanded(child: Text(label, style: AppText.body14.medium)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (onOpen != null)
+            Semantics(
+              button: true,
+              label: '$label 보기',
+              excludeSemantics: true,
+              child: InkResponse(
+                onTap: onOpen,
+                radius: 18,
+                child: const SizedBox.square(
+                  dimension: 36,
+                  child: AppIcon(AppIcons.chevronRight, color: AppColors.textTertiary),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

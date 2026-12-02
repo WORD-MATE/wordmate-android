@@ -117,7 +117,9 @@ class AppButton extends StatelessWidget {
 
 /// Figma `Wordmate/Controls/Icon-button` — 40×40, 반경 6.
 ///
-/// [badgeCount]가 1 이상이면 오른쪽 위에 알림 개수를 표시한다.
+/// [badgeCount]가 1 이상이면 오른쪽 위에 알림 개수를 표시하고,
+/// 개수 없이 새 알림만 알릴 때는 [showDot]으로 빨간 점(지름 8)을 찍는다
+/// (Figma `Top-bar/Home`의 알림 아이콘).
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -126,6 +128,7 @@ class AppIconButton extends StatelessWidget {
     required this.tooltip,
     this.color = AppColors.textPrimary,
     this.badgeCount = 0,
+    this.showDot = false,
   });
 
   final AppIconData icon;
@@ -136,6 +139,7 @@ class AppIconButton extends StatelessWidget {
 
   final Color color;
   final int badgeCount;
+  final bool showDot;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +148,11 @@ class AppIconButton extends StatelessWidget {
       excludeFromSemantics: true,
       child: Semantics(
         button: true,
-        label: badgeCount > 0 ? '$tooltip, 알림 $badgeCount개 안 읽음' : tooltip,
+        label: badgeCount > 0
+            ? '$tooltip, 알림 $badgeCount개 안 읽음'
+            : showDot
+                ? '$tooltip, 새 알림 있음'
+                : tooltip,
         child: SizedBox.square(
           dimension: 40,
           child: Material(
@@ -158,7 +166,17 @@ class AppIconButton extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   AppIcon(icon, color: onPressed == null ? AppColors.textTertiary : color),
-                  if (badgeCount > 0) Positioned(top: 4, right: 2, child: _CountBadge(badgeCount)),
+                  if (badgeCount > 0)
+                    Positioned(top: 4, right: 2, child: _CountBadge(badgeCount))
+                  else if (showDot)
+                    const Positioned(
+                      top: 8,
+                      right: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: AppColors.notification, shape: BoxShape.circle),
+                        child: SizedBox.square(dimension: 8),
+                      ),
+                    ),
                 ],
               ),
             ),

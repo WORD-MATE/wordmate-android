@@ -45,9 +45,63 @@ void main() {
   });
 
   testWidgets('AppStudyProgressBar는 진행률과 카운터를 보여 준다', (tester) async {
-    await tester.pumpWidget(_app(const SizedBox(), appBar: AppStudyProgressBar(current: 3, total: 10, onPause: () {})));
+    var closed = 0;
+    await tester.pumpWidget(_app(const SizedBox(), appBar: AppStudyProgressBar(current: 3, total: 10, onClose: () => closed++)));
     expect(find.text('3/10'), findsOneWidget);
     expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, closeTo(0.3, 1e-9));
+    await tester.tap(find.bySemanticsLabel('학습 닫기'));
+    expect(closed, 1);
+  });
+
+  testWidgets('AppTopBar.close는 닫기 버튼과 제목을 보여 준다', (tester) async {
+    var closed = 0;
+    await tester.pumpWidget(_app(const SizedBox(), appBar: AppTopBar.close(title: '대결 결과', onClose: () => closed++)));
+    expect(find.text('대결 결과'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('닫기'));
+    expect(closed, 1);
+  });
+
+  testWidgets('AppBattleProgressBar는 문항·남은 시간·점수를 보여 준다', (tester) async {
+    await tester.pumpWidget(_app(const SizedBox(),
+        appBar: const AppBattleProgressBar(question: 2, total: 10, timeLeft: 0.1, score: 0)));
+    expect(find.text('Q2/10'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, closeTo(0.1, 1e-9));
+  });
+
+  testWidgets('AppIconButton.showDot은 새 알림을 접근성 이름에 알린다', (tester) async {
+    await tester.pumpWidget(_app(AppIconButton(icon: AppIcons.notification, tooltip: '알림', showDot: true, onPressed: () {})));
+    expect(find.bySemanticsLabel('알림, 새 알림 있음'), findsOneWidget);
+  });
+
+  testWidgets('AppTermsRow는 체크를 바꾸고 약관을 연다', (tester) async {
+    var checked = false;
+    var opened = 0;
+    await tester.pumpWidget(_app(StatefulBuilder(
+      builder: (context, setState) => AppTermsRow(
+        label: '[필수] 서비스 이용약관',
+        checked: checked,
+        onChanged: (v) => setState(() => checked = v),
+        onOpen: () => opened++,
+      ),
+    )));
+    await tester.tap(find.text('[필수] 서비스 이용약관'));
+    await tester.pump();
+    expect(checked, isTrue);
+    await tester.tap(find.bySemanticsLabel('[필수] 서비스 이용약관 보기'));
+    expect(opened, 1);
+  });
+
+  testWidgets('AppChipButton과 AppSearchInput을 그린다', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(_app(Column(children: [
+      AppChipButton(label: '단어장 사진', icon: AppIcons.camera, onPressed: () => taps++),
+      AppChipButton(label: '결과 공유하기', icon: AppIcons.share, variant: AppChipButtonVariant.plain, onPressed: () {}),
+      const AppSearchInput(hintText: '단어나 뜻으로 찾기'),
+    ])));
+    await tester.tap(find.text('단어장 사진'));
+    expect(taps, 1);
+    expect(tester.getSize(find.byType(AppSearchInput)).height, 40);
   });
 
   testWidgets('AppSegmentedTab과 AppFilterChip은 선택을 바꾼다', (tester) async {
