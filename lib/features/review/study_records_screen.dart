@@ -91,19 +91,22 @@ class _StudyRecordsScreenState extends State<StudyRecordsScreen> {
 
 /// 월~일 막대. 가장 큰 날과 오늘(마지막 값이 있는 날)을 대표색으로.
 class WeeklyBars extends StatelessWidget {
-  const WeeklyBars({super.key, required this.values, this.height = 110});
+  const WeeklyBars({super.key, required this.values, this.height = 110, this.unit = '개'});
 
   static const days = ['월', '화', '수', '목', '금', '토', '일'];
 
   final List<int> values;
   final double height;
 
+  /// 읽어 주기 단위. 예: `개`, `%`.
+  final String unit;
+
   @override
   Widget build(BuildContext context) {
     final max = values.fold<int>(0, (a, b) => b > a ? b : a);
     final highlight = values.lastIndexWhere((v) => v > 0);
     return Semantics(
-      label: [for (var i = 0; i < values.length && i < 7; i++) '${days[i]} ${values[i]}개'].join(', '),
+      label: [for (var i = 0; i < values.length && i < 7; i++) '${days[i]} ${values[i]}$unit'].join(', '),
       excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,

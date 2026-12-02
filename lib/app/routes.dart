@@ -7,6 +7,7 @@ import '../features/my/my_routes.dart';
 import '../features/ranking/ranking_routes.dart';
 import '../features/social/social_routes.dart';
 import '../features/support/support_routes.dart';
+import '../features/teacher/teacher_routes.dart';
 import '../features/review/review_routes.dart';
 import '../features/study/study_routes.dart';
 import '../features/word_packs/word_pack_routes.dart';
@@ -93,6 +94,11 @@ abstract final class AppRoutes {
   static const noticeDetail = '/support/notices/detail';
   static const support = '/support/help';
   static const policies = '/support/policies';
+
+  // 교사
+  /// 인자: 처음 열 탭([TeacherTab]).
+  static const teacherMain = '/teacher';
+  static const classSelect = '/teacher/classes';
 }
 
 /// 경로 이름으로 화면을 만든다.
@@ -134,5 +140,6 @@ abstract final class AppRouter {
     ...myRoutes,
     ...socialRoutes,
     ...supportRoutes,
+    ...teacherRoutes,
   };
 }
