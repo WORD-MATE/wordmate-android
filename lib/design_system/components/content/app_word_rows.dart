@@ -6,6 +6,7 @@ import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
 import '../controls/app_button.dart';
 import 'app_card.dart';
+import 'app_learning.dart';
 
 /// Figma `App/Cards/Word-pack` — 단어팩 카드.
 ///
@@ -141,35 +142,41 @@ class AppVocabularyRow extends StatelessWidget {
   }
 }
 
-/// Figma `App/Lists/Result-word-row/Correct|Incorrect` — 학습 결과의 단어 한 줄.
+/// Figma `App/Lists/Result-word-row/Correct|Incorrect` (+ `Incorrect-summary`) — 학습·대결 결과의 단어 한 줄.
+///
+/// 위아래 12 · 간격 12 · 아래 테두리. 맞음/틀림 원형 표시 20, 단어 Body 15 Bold, 뜻 Caption 12(보조문자),
+/// [example]이 있으면 예문 Caption 12(흐린문자).
 class AppResultWordRow extends StatelessWidget {
-  const AppResultWordRow({super.key, required this.term, required this.meaning, required this.correct});
+  const AppResultWordRow({super.key, required this.term, required this.meaning, required this.correct, this.example});
 
   final String term;
   final String meaning;
   final bool correct;
+  final String? example;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s14),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-      child: Row(
-        spacing: AppSpacing.s14,
-        children: [
-          correct
-              ? AppTag('맞음', leading: const AppIcon(AppIcons.check), background: PaletteAlpha.lime02A18, foreground: Palette.lime02)
-              : AppTag('틀림', leading: const AppIcon(AppIcons.close), background: PaletteAlpha.red01A18, foreground: AppColors.error),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(term, style: AppText.body15.bold),
-                Text(meaning, style: AppText.body13.copyWith(color: AppColors.textSecondary)),
-              ],
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.s12,
+          children: [
+            Padding(padding: const EdgeInsets.only(top: AppSpacing.s2), child: AppResultMark(correct: correct)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(term, style: AppText.body15.bold),
+                  Text(meaning, style: AppText.caption12.copyWith(color: AppColors.textSecondary)),
+                  if (example != null) Text(example!, style: AppText.caption12.copyWith(color: AppColors.textTertiary)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
