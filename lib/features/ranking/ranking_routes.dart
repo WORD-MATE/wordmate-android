@@ -9,7 +9,7 @@ Widget rankingTab(BuildContext context) => RankingScreen(
       scopes: const [],
       state: const ViewState.loading(),
       onQueryChanged: (_, _) {},
-      onOpenUser: (_) {},
+      onOpenUser: (e) => Navigator.of(context).pushNamed(AppRoutes.profile, arguments: e.userId),
       onNotifications: () => Navigator.of(context).pushNamed(AppRoutes.notifications),
     );
 
