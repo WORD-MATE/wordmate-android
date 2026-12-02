@@ -49,10 +49,11 @@ void main() {
   testWidgets('AppResultWordRow는 맞음/틀림을 표시한다', (tester) async {
     await tester.pumpWidget(_app(const Column(children: [
       AppResultWordRow(term: 'adapt', meaning: '적응하다', correct: true),
-      AppResultWordRow(term: 'accurate', meaning: '정확한', correct: false),
+      AppResultWordRow(term: 'accurate', meaning: '정확한', correct: false, example: 'Be accurate.'),
     ])));
-    expect(find.text('맞음'), findsOneWidget);
-    expect(find.text('틀림'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^맞음')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^틀림')), findsOneWidget);
+    expect(find.text('Be accurate.'), findsOneWidget);
   });
 
   testWidgets('AppAnswerOption은 최소 높이 56이고 상태별 아이콘을 보여 준다', (tester) async {

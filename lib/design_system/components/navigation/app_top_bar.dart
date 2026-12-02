@@ -28,8 +28,19 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   AppTopBar.back({Key? key, required String title, required VoidCallback onBack, List<Widget> actions = const []})
       : this._(
           key: key,
-          leading: _BackButton(onBack),
+          leading: _LeadingButton(icon: AppIcons.arrowLeft, label: '뒤로', onTap: onBack),
           title: Text(title, style: AppText.title17, maxLines: 1, overflow: TextOverflow.ellipsis),
+          actions: actions,
+        );
+
+  /// 닫기 버튼과 선택적 제목(Body 15 Bold) — Figma `Top-bar/Close`, `Top-bar/Close-title`.
+  ///
+  /// 학습·대결처럼 흐름을 끝내고 나가는 화면에 쓴다.
+  AppTopBar.close({Key? key, String? title, required VoidCallback onClose, List<Widget> actions = const []})
+      : this._(
+          key: key,
+          leading: _LeadingButton(icon: AppIcons.closeLarge, label: '닫기', onTap: onClose),
+          title: title == null ? null : Text(title, style: AppText.body15.bold, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: actions,
         );
 
@@ -79,25 +90,27 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Figma `Button - 뒤로:margin` — 32×40 영역에 뒤로 아이콘.
-class _BackButton extends StatelessWidget {
-  const _BackButton(this.onBack);
+/// Figma `Button - 뒤로:margin` — 32×40 영역에 뒤로(또는 닫기) 아이콘.
+class _LeadingButton extends StatelessWidget {
+  const _LeadingButton({required this.icon, required this.label, required this.onTap});
 
-  final VoidCallback onBack;
+  final AppIconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '뒤로',
+      label: label,
       excludeSemantics: true,
       child: InkResponse(
-        onTap: onBack,
+        onTap: onTap,
         radius: 20,
-        child: const SizedBox(
+        child: SizedBox(
           width: 32,
           height: 40,
-          child: Align(alignment: Alignment.centerLeft, child: AppIcon(AppIcons.arrowLeft)),
+          child: Align(alignment: Alignment.centerLeft, child: AppIcon(icon)),
         ),
       ),
     );
@@ -106,14 +119,15 @@ class _BackButton extends StatelessWidget {
 
 /// Figma `App/Navigation/Top-bar/Study-progress` — 학습 중 상단 바.
 ///
-/// 일시정지 버튼 · 진행 막대(높이 4, 반경 2) · `1/10` 카운터(Body 13 SemiBold). 좌우 12, 간격 12.
+/// 닫기 버튼 · 진행 막대(높이 4, 반경 2) · `1/10` 카운터(Body 13 SemiBold). 좌우 12, 간격 12.
+/// 닫기를 누르면 보통 [showAppConfirmSheet]로 학습을 멈출지 묻는다.
 class AppStudyProgressBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppStudyProgressBar({super.key, required this.current, required this.total, required this.onPause});
+  const AppStudyProgressBar({super.key, required this.current, required this.total, required this.onClose});
 
   /// 현재 문항 번호(1부터).
   final int current;
   final int total;
-  final VoidCallback onPause;
+  final VoidCallback onClose;
 
   @override
   Size get preferredSize => const Size.fromHeight(AppTopBar.height);
@@ -132,7 +146,7 @@ class AppStudyProgressBar extends StatelessWidget implements PreferredSizeWidget
             child: Row(
               spacing: AppSpacing.s12,
               children: [
-                AppIconButton(icon: AppIcons.pause, tooltip: '일시정지', onPressed: onPause),
+                AppIconButton(icon: AppIcons.closeLarge, tooltip: '학습 닫기', onPressed: onClose),
                 Expanded(
                   child: Semantics(
                     label: '진행률',
@@ -154,6 +168,87 @@ class AppStudyProgressBar extends StatelessWidget implements PreferredSizeWidget
                     textAlign: TextAlign.right,
                     style: AppText.body13.semiBold.copyWith(color: AppColors.textTertiary),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma `App/Navigation/Top-bar/Battle-progress` — 대결 중 상단 바.
+///
+/// `Q2/10` 꼬리표(대표색) · 남은 시간 막대(높이 6, 반경 3) · 내 점수(Title 18 ExtraBold, 오류색).
+/// 좌우 20, 간격 12.
+class AppBattleProgressBar extends StatelessWidget implements PreferredSizeWidget {
+  const AppBattleProgressBar({
+    super.key,
+    required this.question,
+    required this.total,
+    required this.timeLeft,
+    required this.score,
+  });
+
+  /// 현재 문항 번호(1부터).
+  final int question;
+  final int total;
+
+  /// 남은 시간 비율 0~1. 시간이 줄어들수록 막대가 짧아진다.
+  final double timeLeft;
+
+  final int score;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(AppTopBar.height);
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: AppTopBar.height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20),
+            child: Row(
+              spacing: AppSpacing.s12,
+              children: [
+                Semantics(
+                  label: '$total문항 중 $question번째',
+                  excludeSemantics: true,
+                  child: Container(
+                    height: 22,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s6),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: AppRadius.all(AppRadius.r4)),
+                    child: Text(
+                      'Q$question/$total',
+                      style: AppText.caption12.extraBold.copyWith(color: AppColors.onPrimary, height: 1, letterSpacing: 0),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Semantics(
+                    label: '남은 시간',
+                    value: '${(timeLeft.clamp(0.0, 1.0) * 100).round()}%',
+                    child: ClipRRect(
+                      borderRadius: AppRadius.all(AppRadius.r3),
+                      child: LinearProgressIndicator(
+                        value: timeLeft.clamp(0.0, 1.0),
+                        minHeight: 6,
+                        backgroundColor: AppColors.surfaceDisabled,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ),
+                Semantics(
+                  label: '내 점수 $score점',
+                  excludeSemantics: true,
+                  child: Text('$score', style: AppText.title18.extraBold.copyWith(color: AppColors.error)),
                 ),
               ],
             ),
