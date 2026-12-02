@@ -4,6 +4,7 @@ import '../../icons/app_icons.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
+import 'app_card.dart';
 
 /// 천 단위 쉼표. `1549` → `1,549`.
 String formatThousands(int value) =>
@@ -92,6 +93,7 @@ class AppRankingRow extends StatelessWidget {
     this.subtitle,
     this.rankChange = 0,
     this.isMe = false,
+    this.medal,
     this.onTap,
   });
 
@@ -107,6 +109,10 @@ class AppRankingRow extends StatelessWidget {
   final int rankChange;
 
   final bool isMe;
+
+  /// 이름 옆 대표 배지 (보통 `AppMedalIcon`).
+  final Widget? medal;
+
   final VoidCallback? onTap;
 
   @override
@@ -132,7 +138,14 @@ class AppRankingRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: AppText.body15.bold, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Row(
+                      spacing: AppSpacing.s4,
+                      children: [
+                        Flexible(child: Text(name, style: AppText.body15.bold, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        ?medal,
+                        if (isMe) const AppTag('나', background: AppColors.primary, foreground: AppColors.onPrimary),
+                      ],
+                    ),
                     if (subtitle != null)
                       Text(subtitle!, style: AppText.caption12.copyWith(color: AppColors.textTertiary), maxLines: 1),
                   ],
