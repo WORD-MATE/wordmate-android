@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/auth/auth_routes.dart';
+import '../features/battle/battle_routes.dart';
 import '../features/home/home_routes.dart';
 import '../features/review/review_routes.dart';
 import '../features/study/study_routes.dart';
@@ -49,6 +50,17 @@ abstract final class AppRoutes {
 
   /// 인자: `StudyRecordSummary`.
   static const studyRecordDetail = '/study/records/detail';
+
+  // 대결
+  static const battleHistory = '/battle/history';
+  static const battleCreate = '/battle/create';
+  static const battleJoin = '/battle/join';
+  static const battleLobby = '/battle/lobby';
+  static const battlePlay = '/battle/play';
+  static const battleResult = '/battle/result';
+
+  /// 인자: `List<BattleWrongWord>`.
+  static const battleWrongWords = '/battle/wrong-words';
 }
 
 /// 경로 이름으로 화면을 만든다.
@@ -73,6 +85,7 @@ abstract final class AppRouter {
     ...MainShell.defaultTabs,
     MainTab.home: homeTab,
     MainTab.wordPacks: wordPacksTab,
+    MainTab.battle: battleTab,
   };
 
   static final Map<String, RouteBuilder> _builders = {
@@ -82,5 +95,6 @@ abstract final class AppRouter {
     ...wordPackRoutes,
     ...studyRoutes,
     ...reviewRoutes,
+    ...battleRoutes,
   };
 }
