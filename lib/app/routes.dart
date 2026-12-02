@@ -6,6 +6,7 @@ import '../features/home/home_routes.dart';
 import '../features/my/my_routes.dart';
 import '../features/ranking/ranking_routes.dart';
 import '../features/social/social_routes.dart';
+import '../features/support/support_routes.dart';
 import '../features/review/review_routes.dart';
 import '../features/study/study_routes.dart';
 import '../features/word_packs/word_pack_routes.dart';
@@ -84,6 +85,14 @@ abstract final class AppRoutes {
   static const profile = '/social/profile';
   static const achievements = '/social/achievements';
   static const xpHistory = '/social/xp';
+
+  // 고객센터
+  static const notices = '/support/notices';
+
+  /// 인자: 공지 ID(String).
+  static const noticeDetail = '/support/notices/detail';
+  static const support = '/support/help';
+  static const policies = '/support/policies';
 }
 
 /// 경로 이름으로 화면을 만든다.
@@ -124,5 +133,6 @@ abstract final class AppRouter {
     ...rankingRoutes,
     ...myRoutes,
     ...socialRoutes,
+    ...supportRoutes,
   };
 }
