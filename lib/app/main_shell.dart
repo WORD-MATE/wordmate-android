@@ -19,6 +19,10 @@ class MainShell extends StatefulWidget {
     for (final tab in MainTab.values) tab: (context) => _EmptyTab(label: AppTabBar.defaultItems[tab.index].label),
   };
 
+  /// 탭 안의 화면에서 다른 탭으로 옮긴다.
+  static void selectTab(BuildContext context, MainTab tab) =>
+      context.findAncestorStateOfType<_MainShellState>()?.select(tab);
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
@@ -28,6 +32,11 @@ class _MainShellState extends State<MainShell> {
 
   /// 한 번이라도 연 탭만 만든다.
   late final Set<MainTab> _opened = {widget.initialTab};
+
+  void select(MainTab tab) => setState(() {
+        _current = tab;
+        _opened.add(tab);
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +52,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: AppTabBar(
         items: AppTabBar.defaultItems,
         currentIndex: _current.index,
-        onTap: (i) => setState(() {
-          _current = MainTab.values[i];
-          _opened.add(_current);
-        }),
+        onTap: (i) => select(MainTab.values[i]),
       ),
     );
   }
