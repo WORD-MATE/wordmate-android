@@ -4,6 +4,8 @@ import '../../api/auth_session.dart';
 import '../../app/app_services.dart';
 import '../../app/routes.dart';
 import '../../common/view_state.dart';
+import '../app_status/app_blocked_screen.dart';
+import '../app_status/app_status.dart';
 import 'login_screen.dart';
 import 'policy_detail_screen.dart';
 import 'start_destination.dart';
@@ -30,8 +32,25 @@ final Map<String, RouteBuilder> authRoutes = {
   AppRoutes.start: (context, args) {
     final services = AppServicesScope.of(context);
     return StartupScreen(
+      checkStatus: () => fetchAppStatus(services.api),
+      onBlocked: services.reportBlock,
+      onUpdateRecommended: (storeUrl) async {
+        if (await showUpdateRecommendedSheet(context)) await services.openStore(storeUrl);
+      },
       resolve: () => resolveStartDestination(services.session, services.api),
       onResolved: (destination) => goToStartDestination(context, destination),
+    );
+  },
+  AppRoutes.blocked: (context, args) {
+    final services = AppServicesScope.of(context);
+    final block = args is AppBlock ? args : const MaintenanceBlock();
+    return AppBlockedScreen(
+      block: block,
+      onRetry: () {
+        services.clearBlock();
+        AppRouter.reset(context, AppRoutes.start);
+      },
+      onUpdate: () => services.openStore(block is UpdateRequiredBlock ? block.storeUrl : null),
     );
   },
   AppRoutes.login: (context, args) => LoginScreen(

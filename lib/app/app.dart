@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/auth_session.dart';
+import '../features/app_status/app_status.dart';
 import '../design_system/design_system.dart';
 import 'app_services.dart';
 import 'routes.dart';
@@ -22,6 +23,7 @@ class WordMateApp extends StatefulWidget {
 class _WordMateAppState extends State<WordMateApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   StreamSubscription<SignOutReason>? _signedOut;
+  StreamSubscription<AppBlock>? _blocks;
 
   @override
   void initState() {
@@ -37,7 +39,9 @@ class _WordMateAppState extends State<WordMateApp> {
 
   void _listen() {
     _signedOut?.cancel();
+    _blocks?.cancel();
     _signedOut = widget.services.session.signedOut.listen(_onSignedOut);
+    _blocks = widget.services.blocks.listen(_onBlocked);
   }
 
   /// 토큰 만료 등으로 강제 로그아웃되면 어느 화면에 있든 로그인 화면으로 보낸다.
@@ -47,9 +51,14 @@ class _WordMateAppState extends State<WordMateApp> {
     _navigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false, arguments: reason);
   }
 
+  /// 점검·강제 업데이트면 어느 화면에서든 안내 화면만 남긴다.
+  void _onBlocked(AppBlock block) =>
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.blocked, (_) => false, arguments: block);
+
   @override
   void dispose() {
     _signedOut?.cancel();
+    _blocks?.cancel();
     super.dispose();
   }
 

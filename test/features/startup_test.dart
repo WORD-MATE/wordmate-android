@@ -29,6 +29,7 @@ Map<String, Object?> _me({String role = 'STUDENT', bool isAdmin = false, List<St
     };
 
 FakeApi _server({Map<String, Object?>? me, bool needsAgreement = false}) => FakeApi({
+      'GET /app/status': (_) => jsonResponse(appStatusJson()),
       'GET /users/me': (_) => jsonResponse(me ?? _me()),
       'GET /users/agreements': (_) => jsonResponse({'policies': [], 'needsAgreement': needsAgreement}),
     });
