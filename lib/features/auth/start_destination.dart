@@ -27,7 +27,7 @@ Future<StartDestination> resolveStartDestination(AuthSession session, ApiClient 
   if (!session.isSignedIn && !await session.restore()) return StartDestination.login;
 
   try {
-    final [me, agreements] = await Future.wait([api.get('/users/me'), api.get('/users/agreements')]);
+    final [me, agreements] = await Future.wait([api.get('/users/me'), api.get('/users/me/agreements')]);
     final needsAgreement = JsonReader.boolean(JsonReader.map(agreements, 'AgreementStatus'), 'needsAgreement');
     return destinationFor(Me.fromJson(me), needsAgreement: needsAgreement);
   } on ApiException {
