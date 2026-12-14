@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../common/view_state.dart';
+import '../../common/widgets/highlight_text.dart';
 import '../../common/widgets/screen_section.dart';
 import '../../common/widgets/state_views.dart';
 import '../../design_system/design_system.dart';
@@ -286,21 +287,6 @@ class _MorningCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// [sentence]에서 [keywords]에 든 단어(대소문자 무시)에 밑줄을 긋는다.
-List<TextSpan> underlineKeywords(String sentence, List<String> keywords) {
-  if (keywords.isEmpty) return [TextSpan(text: sentence)];
-  final pattern = RegExp(keywords.map(RegExp.escape).join('|'), caseSensitive: false);
-  final spans = <TextSpan>[];
-  var last = 0;
-  for (final m in pattern.allMatches(sentence)) {
-    if (m.start > last) spans.add(TextSpan(text: sentence.substring(last, m.start)));
-    spans.add(TextSpan(text: m.group(0), style: const TextStyle(decoration: TextDecoration.underline)));
-    last = m.end;
-  }
-  if (last < sentence.length) spans.add(TextSpan(text: sentence.substring(last)));
-  return spans;
 }
 
 class _MissionRow extends StatelessWidget {

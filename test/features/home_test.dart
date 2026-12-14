@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wordmate/common/view_state.dart';
+import 'package:wordmate/common/widgets/highlight_text.dart';
 import 'package:wordmate/design_system/design_system.dart';
 import 'package:wordmate/features/home/home_models.dart';
 import 'package:wordmate/features/home/home_screen.dart';

@@ -41,6 +41,6 @@ final Map<String, RouteBuilder> studyRoutes = {
         onRetryWrong: () {},
         onRestart: () {},
         onHome: () => AppRouter.toMain(context),
-        onWrongNotes: () {},
+        onWrongNotes: () => Navigator.of(context).pushReplacementNamed(AppRoutes.wrongNotes),
       ),
 };

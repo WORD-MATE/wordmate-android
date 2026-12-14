@@ -31,7 +31,9 @@ class AppImportOptions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(top: AppSpacing.s16),
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.s10,
@@ -83,7 +85,9 @@ class AppBulkWordInput extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.s12,
           children: [
-            Expanded(child: Text(instruction, style: AppText.caption12.copyWith(color: AppColors.textSecondary))),
+            Expanded(
+              child: Text(instruction, style: AppText.caption12.copyWith(color: AppColors.textSecondary)),
+            ),
             if (onShowExample != null)
               InkWell(
                 onTap: onShowExample,
@@ -132,7 +136,9 @@ class AppWordAddPreview extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Semantics(header: true, child: Text(title, style: AppText.body14.bold))),
+              Expanded(
+                child: Semantics(header: true, child: Text(title, style: AppText.body14.bold)),
+              ),
               Text('$count개 추가 가능', style: AppText.caption11.copyWith(color: AppColors.textTertiary)),
             ],
           ),
@@ -142,7 +148,9 @@ class AppWordAddPreview extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
               decoration: i == count - 1
                   ? null
-                  : const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+                  : const BoxDecoration(
+                      border: Border(bottom: BorderSide(color: AppColors.border)),
+                    ),
               child: MergeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,15 +241,19 @@ class AppWrongNoteCard extends StatelessWidget {
                     Semantics(
                       checked: selected,
                       label: '$term 선택',
-                      child: Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: selected! ? Palette.lime02 : null,
-                          border: selected! ? null : Border.all(color: AppColors.borderInput, width: 1.5),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onSelectedChanged == null ? null : () => onSelectedChanged!(!selected!),
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: selected! ? Palette.lime02 : null,
+                            border: selected! ? null : Border.all(color: AppColors.borderInput, width: 1.5),
+                          ),
+                          child: selected! ? const AppIcon(AppIcons.check, size: 12, color: Palette.gray01) : null,
                         ),
-                        child: selected! ? const AppIcon(AppIcons.check, size: 12, color: Palette.gray01) : null,
                       ),
                     ),
                 ],
@@ -254,13 +266,18 @@ class AppWrongNoteCard extends StatelessWidget {
                 Text('틀린 횟수 $wrongCount회', style: AppText.caption11.copyWith(color: AppColors.textTertiary))
               else
                 Text.rich(
-                  TextSpan(children: [
-                    const WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: AppIcon(AppIcons.close, size: 12, color: AppColors.error),
-                    ),
-                    TextSpan(text: ' $wrongCount회', style: AppText.caption12.bold.copyWith(color: AppColors.error)),
-                  ]),
+                  TextSpan(
+                    children: [
+                      const WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: AppIcon(AppIcons.close, size: 12, color: AppColors.error),
+                      ),
+                      TextSpan(
+                        text: ' $wrongCount회',
+                        style: AppText.caption12.bold.copyWith(color: AppColors.error),
+                      ),
+                    ],
+                  ),
                   semanticsLabel: '$wrongCount회 틀림',
                 ),
               Text(footnote, style: AppText.caption11.copyWith(color: AppColors.textTertiary)),
@@ -345,8 +362,12 @@ class AppDashboardHero extends StatelessWidget {
           Row(
             spacing: AppSpacing.s8,
             children: [
-              Expanded(child: _HeroButton(label: studyLabel, dark: true, onTap: onStudy)),
-              Expanded(child: _HeroButton(label: battleLabel, dark: false, onTap: onBattle)),
+              Expanded(
+                child: _HeroButton(label: studyLabel, dark: true, onTap: onStudy),
+              ),
+              Expanded(
+                child: _HeroButton(label: battleLabel, dark: false, onTap: onBattle),
+              ),
             ],
           ),
         ],
