@@ -19,6 +19,20 @@ http.Response jsonResponse(Object? body, [int status = 200]) => http.Response.by
 http.Response errorResponse(int status, String code, {Map<String, Object?>? detail}) =>
     jsonResponse({'code': code, 'message': code, 'detail': detail, 'traceId': 't'}, status);
 
+/// `GET /app/status` 응답. 기본은 점검·업데이트 없음.
+Map<String, Object?> appStatusJson({
+  bool maintenance = false,
+  String? message,
+  String? endsAt,
+  String update = 'NONE',
+  String? storeUrl,
+}) =>
+    {
+      'maintenance': {'active': maintenance, 'message': message, 'endsAt': endsAt},
+      'update': {'status': update, 'minVersion': null, 'latestVersion': null, 'storeUrl': storeUrl},
+      'serverTime': '2026-12-14T00:00:00.000Z',
+    };
+
 typedef FakeHandler = FutureOr<http.Response> Function(http.Request request);
 
 /// 가짜 서버. `'GET /users/me'`처럼 메서드와 경로로 답을 정한다. 없는 경로는 404.

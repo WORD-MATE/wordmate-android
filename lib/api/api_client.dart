@@ -32,6 +32,7 @@ class ApiClient {
     this.auth,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 15),
+    this.onServerError,
   }) : _http = httpClient ?? http.Client();
 
   final AppConfig config;
@@ -43,6 +44,10 @@ class ApiClient {
 
   /// 요청 하나가 끝날 때까지 기다리는 최대 시간.
   final Duration timeout;
+
+  /// 서버가 오류로 답할 때마다 부른다. 점검(503 `MAINTENANCE`)·강제 업데이트(426 `UPDATE_REQUIRED`)처럼
+  /// 어느 화면에서든 같은 처리를 해야 하는 오류를 앱이 한곳에서 받는다. 오류는 그대로 던져진다.
+  final void Function(ServerException error)? onServerError;
 
   /// 서버가 받는 플랫폼 값.
   static const platform = 'ANDROID';
@@ -176,7 +181,9 @@ class ApiClient {
 
     final text = utf8.decode(response.bodyBytes, allowMalformed: true);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ServerException.fromResponse(response.statusCode, text);
+      final error = ServerException.fromResponse(response.statusCode, text);
+      onServerError?.call(error);
+      throw error;
     }
     if (response.statusCode == 204 || text.isEmpty) return null;
     try {

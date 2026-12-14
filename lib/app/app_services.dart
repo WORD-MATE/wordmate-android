@@ -1,30 +1,79 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../api/auth_session.dart';
 import '../config/app_config.dart';
+import '../features/app_status/app_status.dart';
 
 /// 앱 전체가 함께 쓰는 서버 연결 객체.
 ///
 /// `main.dart`에서 한 번 만들어 [AppServicesScope]로 넣고, 화면에서는 [AppServicesScope.of]로 꺼낸다.
 class AppServices {
-  AppServices({required this.config, required this.session, required this.api});
+  AppServices({required this.config, required this.session, required this.api, Future<bool> Function(Uri url)? openUrl})
+      : openUrl = openUrl ?? ((url) => launchUrl(url, mode: LaunchMode.externalApplication));
 
-  /// 실제 앱에서 쓰는 구성. 테스트에서는 [store]·[httpClient]를 바꿔 끼운다.
-  factory AppServices.create(AppConfig config, {TokenStore? store, http.Client? httpClient}) {
+  /// 실제 앱에서 쓰는 구성. 테스트에서는 [store]·[httpClient]·[openUrl]을 바꿔 끼운다.
+  factory AppServices.create(
+    AppConfig config, {
+    TokenStore? store,
+    http.Client? httpClient,
+    Future<bool> Function(Uri url)? openUrl,
+  }) {
     final session = AuthSession(store ?? SecureTokenStore());
-    return AppServices(
+    late final AppServices services;
+    final api = ApiClient(
       config: config,
-      session: session,
-      api: ApiClient(config: config, auth: session, httpClient: httpClient),
+      auth: session,
+      httpClient: httpClient,
+      onServerError: (error) => services.reportServerError(error),
     );
+    return services = AppServices(config: config, session: session, api: api, openUrl: openUrl);
   }
 
   final AppConfig config;
   final AuthSession session;
   final ApiClient api;
+
+  /// 바깥 앱(스토어 등)으로 주소를 연다.
+  final Future<bool> Function(Uri url) openUrl;
+
+  final _blocks = StreamController<AppBlock>.broadcast();
+  AppBlock? _currentBlock;
+
+  /// 점검·강제 업데이트로 앱이 막힐 때 보낸다. 앱은 이걸 듣고 안내 화면으로 보낸다.
+  /// 여러 요청이 한꺼번에 막혀도 [clearBlock] 전까지는 한 번만 보낸다.
+  Stream<AppBlock> get blocks => _blocks.stream;
+
+  /// 지금 앱을 막고 있는 상태.
+  AppBlock? get currentBlock => _currentBlock;
+
+  /// 서버 오류가 점검·강제 업데이트면 [blocks]로 알린다. `ApiClient`가 부른다.
+  void reportServerError(ServerException error) {
+    final block = AppBlock.fromServerError(error);
+    if (block != null) reportBlock(block);
+  }
+
+  void reportBlock(AppBlock block) {
+    if (_currentBlock != null) return;
+    _currentBlock = block;
+    _blocks.add(block);
+  }
+
+  /// 안내 화면에서 다시 확인하러 갈 때 부른다.
+  void clearBlock() => _currentBlock = null;
+
+  /// 스토어를 연다. 서버가 주소를 주지 않았으면 Play 스토어의 앱 페이지.
+  Future<void> openStore(String? storeUrl) async {
+    final url = Uri.tryParse(storeUrl ?? '');
+    await openUrl(url != null && url.hasScheme ? url : Uri.parse(playStoreUrl));
+  }
+
+  static const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.wordmate.android';
 
   /// 사용자가 누른 로그아웃.
   ///
@@ -40,7 +89,10 @@ class AppServices {
     await session.signOut(SignOutReason.userRequested);
   }
 
-  void dispose() => session.dispose();
+  void dispose() {
+    _blocks.close();
+    session.dispose();
+  }
 }
 
 /// [AppServices]를 하위 위젯에 넘긴다. [AppConfigScope]도 함께 넣는다.

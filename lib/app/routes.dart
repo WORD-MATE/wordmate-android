@@ -27,6 +27,9 @@ abstract final class AppRoutes {
   /// 앱 시작. 로그인 상태를 확인하고 처음 화면으로 보낸다.
   static const start = '/start';
 
+  /// 점검·강제 업데이트 안내. 인자: `AppBlock`.
+  static const blocked = '/blocked';
+
   /// 인자: 로그아웃된 이유(`SignOutReason`). 있으면 안내 문구를 보여 준다.
   static const login = '/login';
   static const terms = '/terms';
