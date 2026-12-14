@@ -31,7 +31,7 @@ Map<String, Object?> _me({String role = 'STUDENT', bool isAdmin = false, List<St
 FakeApi _server({Map<String, Object?>? me, bool needsAgreement = false}) => FakeApi({
       'GET /app/status': (_) => jsonResponse(appStatusJson()),
       'GET /users/me': (_) => jsonResponse(me ?? _me()),
-      'GET /users/agreements': (_) => jsonResponse({'policies': [], 'needsAgreement': needsAgreement}),
+      'GET /users/me/agreements': (_) => jsonResponse({'policies': [], 'needsAgreement': needsAgreement}),
     });
 
 /// 화면 이동을 끝까지 그린다. 메인 탭은 로딩 표시가 계속 돌아 `pumpAndSettle`을 쓸 수 없다.
@@ -61,7 +61,7 @@ void main() {
     test('학생은 학생 메인', () async {
       final api = _server();
       expect(await resolve(api), StartDestination.studentMain);
-      expect(api.calls, unorderedEquals(['GET /users/me', 'GET /users/agreements']));
+      expect(api.calls, unorderedEquals(['GET /users/me', 'GET /users/me/agreements']));
       expect(api.requests.first.headers['Authorization'], 'Bearer at');
     });
 
@@ -74,7 +74,7 @@ void main() {
     test('토큰이 무효면 로그아웃되고 로그인', () async {
       final api = FakeApi({
         'GET /users/me': (_) => errorResponse(401, ApiErrorCode.authInvalid),
-        'GET /users/agreements': (_) => errorResponse(401, ApiErrorCode.authInvalid),
+        'GET /users/me/agreements': (_) => errorResponse(401, ApiErrorCode.authInvalid),
       });
       final services = api.services(tokens: testTokens);
       expect(await resolveStartDestination(services.session, services.api), StartDestination.login);
@@ -84,7 +84,7 @@ void main() {
     test('서버 오류는 로그인 상태를 지키고 그대로 던진다', () async {
       final api = FakeApi({
         'GET /users/me': (_) => errorResponse(500, ApiErrorCode.internalError),
-        'GET /users/agreements': (_) => jsonResponse({'policies': [], 'needsAgreement': false}),
+        'GET /users/me/agreements': (_) => jsonResponse({'policies': [], 'needsAgreement': false}),
       });
       final services = api.services(tokens: testTokens);
       await expectLater(resolveStartDestination(services.session, services.api), throwsA(isA<ServerException>()));
