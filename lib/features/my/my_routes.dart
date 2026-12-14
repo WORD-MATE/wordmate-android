@@ -48,9 +48,9 @@ final Map<String, RouteBuilder> myRoutes = {
         MenuRow(icon: AppIcons.deleteAccount, title: '회원 탈퇴', onTap: () => showWithdrawSheet(context)),
       ]),
   AppRoutes.mySupport: (context, args) => MyMenuScreen(title: '고객센터', onBack: () => Navigator.of(context).pop(), rows: [
-        MenuRow(icon: AppIcons.notification, title: '공지사항', onTap: () {}),
-        MenuRow(icon: AppIcons.support, title: 'FAQ · 1:1 문의', onTap: () {}),
-        MenuRow(icon: AppIcons.vocabularyBook, title: '약관 · 개인정보처리방침', onTap: () {}),
+        MenuRow(icon: AppIcons.notification, title: '공지사항', onTap: () => _push(context, AppRoutes.notices)),
+        MenuRow(icon: AppIcons.support, title: 'FAQ · 1:1 문의', onTap: () => _push(context, AppRoutes.support)),
+        MenuRow(icon: AppIcons.vocabularyBook, title: '약관 · 개인정보처리방침', onTap: () => _push(context, AppRoutes.policies)),
       ]),
   AppRoutes.settings: (context, args) => SettingsScreen(
         state: const ViewState.loading(),
