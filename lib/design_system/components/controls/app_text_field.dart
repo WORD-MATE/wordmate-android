@@ -137,3 +137,53 @@ class AppTextArea extends StatelessWidget {
     );
   }
 }
+
+/// Figma `App/Controls/Search-input` — 목록 위의 작은 검색창.
+///
+/// 높이 40 · 반경 4 · 보조배경 · 돋보기 16 · Body 13. 큰 검색창은 [AppTextField]에
+/// `leadingIcon: AppIcons.search`를 준다.
+class AppSearchInput extends StatelessWidget {
+  const AppSearchInput({super.key, this.controller, this.hintText, this.onChanged, this.onSubmitted, this.focusNode});
+
+  final TextEditingController? controller;
+  final String? hintText;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = AppText.body13.copyWith(letterSpacing: 0, height: 1);
+    final decoration = _decoration(
+      hint: hintText,
+      hintStyle: textStyle.copyWith(color: AppColors.textTertiary),
+      padding: const EdgeInsets.only(right: AppSpacing.s12),
+      prefix: const Padding(
+        padding: EdgeInsets.only(left: AppSpacing.s12, right: AppSpacing.s8),
+        child: AppIcon(AppIcons.search, size: 16, color: AppColors.textTertiary),
+      ),
+    );
+    final radius = OutlineInputBorder(borderRadius: AppRadius.all(AppRadius.r4), borderSide: BorderSide.none);
+    return SizedBox(
+      height: 40,
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        textInputAction: TextInputAction.search,
+        style: textStyle,
+        cursorColor: AppColors.textPrimary,
+        textAlignVertical: TextAlignVertical.center,
+        expands: true,
+        maxLines: null,
+        decoration: decoration.copyWith(
+          border: radius,
+          enabledBorder: radius,
+          disabledBorder: radius,
+          focusedBorder: radius.copyWith(borderSide: const BorderSide(color: AppColors.borderInput)),
+        ),
+      ),
+    );
+  }
+}

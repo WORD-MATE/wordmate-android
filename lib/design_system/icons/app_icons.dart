@@ -35,6 +35,13 @@ abstract final class AppIcons {
   static const share = AppIconData(Icons.ios_share_rounded, 16);
   static const time = AppIconData(Icons.schedule_rounded, 18);
   static const answer = AppIconData(Icons.subdirectory_arrow_right_rounded, 12);
+  static const closeLarge = AppIconData(Icons.close_rounded, 22);
+  static const edit = AppIconData(Icons.edit_rounded, 20);
+  static const delete = AppIconData(Icons.delete_rounded, 20);
+  static const report = AppIconData(Icons.report_gmailerrorred_rounded, 20);
+  static const camera = AppIconData(Icons.photo_camera_rounded, 14);
+  static const fileImport = AppIconData(Icons.upload_file_rounded, 14);
+  static const linkShare = AppIconData(Icons.ios_share_rounded, 14);
 
   // 알림 · 계정
   static const notification = AppIconData(Icons.notifications_none_rounded, 22);
@@ -96,6 +103,13 @@ abstract final class AppIcons {
   static const participantLarge = AppIconData(Icons.person_rounded, 32);
   static const removeParticipant = AppIconData(Icons.person_remove_rounded, 16);
   static const emptySeat = AppIconData(Icons.person_add_alt_rounded, 24);
+  static const joinWithCode = AppIconData(Icons.people_alt_rounded, 18);
+  static const practice = AppIconData(Icons.gps_fixed_rounded, 20);
+  static const streak = AppIconData(Icons.local_fire_department_rounded, 14);
+
+  // 보상 (Figma `App/Icons (new)`)
+  static const medal = AppIconData(Icons.military_tech_rounded, 20);
+  static const xpBook = AppIconData(Icons.menu_book_rounded, 16);
 }
 
 /// [AppIconData]를 Figma 기본 크기로 그리는 아이콘.

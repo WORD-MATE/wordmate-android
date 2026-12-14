@@ -132,38 +132,168 @@ class AppQuestionCard extends StatelessWidget {
   }
 }
 
-/// Figma `App/Learning/Feedback-panel/Correct|Incorrect` — 채점 결과와 `다음` 버튼.
-class AppFeedbackPanel extends StatelessWidget {
-  const AppFeedbackPanel({super.key, required this.correct, required this.message, required this.onNext, this.nextLabel = '다음'});
+/// Figma `App/Learning/Feedback/Correct|Incorrect` — 채점 결과 문구.
+///
+/// 원형 표시 20(정답: 진한 연두에 체크, 오답: 오류색에 ✕) · 제목(Body 14 Bold, 오답은 오류색) ·
+/// 아래 예문이나 정답(Body 13, 보조문자, 왼쪽 28 들여쓰기).
+class AppFeedbackMessage extends StatelessWidget {
+  const AppFeedbackMessage({super.key, required this.correct, required this.title, this.detail});
 
   final bool correct;
 
-  /// 예: 정답일 때 `정답이에요!`, 오답일 때 정답 안내.
+  /// 예: `정답이에요`, `아쉬워요, 오답노트에 담았어요`.
+  final String title;
+
+  /// 예: `Animals adapt to their environment.`
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.s2,
+        children: [
+          Row(
+            spacing: AppSpacing.s8,
+            children: [
+              AppResultMark(correct: correct),
+              Expanded(
+                child: Text(title, style: AppText.body14.bold.copyWith(color: correct ? AppColors.textPrimary : AppColors.error)),
+              ),
+            ],
+          ),
+          if (detail != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: Text(detail!, style: AppText.body13.copyWith(color: AppColors.textSecondary)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 맞음/틀림 원형 표시 — 지름 20. 맞음은 진한 연두 바탕 흰 체크, 틀림은 오류색 바탕 흰 ✕.
+class AppResultMark extends StatelessWidget {
+  const AppResultMark({super.key, required this.correct, this.size = 20});
+
+  final bool correct;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: correct ? '맞음' : '틀림',
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: correct ? Palette.lime02 : AppColors.error),
+        child: AppIcon(correct ? AppIcons.check : AppIcons.close, size: size * 0.6, color: Palette.gray01),
+      ),
+    );
+  }
+}
+
+/// Figma `App/Learning/Feedback-panel/Correct|Incorrect` — 채점 결과와 `다음` 버튼.
+///
+/// [AppFeedbackMessage] 아래 간격 16을 두고 가로를 채우는 대표색 버튼.
+class AppFeedbackPanel extends StatelessWidget {
+  const AppFeedbackPanel({
+    super.key,
+    required this.correct,
+    required this.message,
+    required this.onNext,
+    this.detail,
+    this.nextLabel = '다음',
+  });
+
+  final bool correct;
+
+  /// 예: 정답일 때 `정답이에요`, 오답일 때 `아쉬워요, 오답노트에 담았어요`.
   final String message;
+
+  /// 예문이나 정답 안내.
+  final String? detail;
 
   final VoidCallback onNext;
   final String nextLabel;
 
   @override
   Widget build(BuildContext context) {
-    final accent = correct ? Palette.lime02 : AppColors.error;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        decoration: BoxDecoration(
-          color: correct ? PaletteAlpha.lime02A18 : PaletteAlpha.red01A18,
-          borderRadius: AppRadius.all(AppRadius.r8),
-        ),
-        child: Row(
-          spacing: AppSpacing.s12,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.s16,
+      children: [
+        AppFeedbackMessage(correct: correct, title: message, detail: detail),
+        AppButton(label: nextLabel, expanded: true, onPressed: onNext),
+      ],
+    );
+  }
+}
+
+/// Figma `App/Learning/Explanation` — 오답 해설 상자.
+///
+/// 반경 6 · 안쪽 14. 오답은 연한 빨강 바탕(빨강 01 18%)에 오류색 제목, 정답은 연한 연두 바탕.
+/// 제목 Caption 12 Bold, 본문 Body 13.
+class AppExplanation extends StatelessWidget {
+  const AppExplanation({super.key, required this.title, required this.body, this.correct = false});
+
+  /// 예: `오답이에요`.
+  final String title;
+
+  /// 예: `여기서 shape는 동사로 "형성하다, 만들어 가다"라는 뜻이에요.`
+  final String body;
+
+  final bool correct;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s14),
+      decoration: BoxDecoration(
+        color: correct ? PaletteAlpha.lime02A18 : PaletteAlpha.red01A18,
+        borderRadius: AppRadius.all(AppRadius.r6),
+      ),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.s4,
           children: [
-            AppIcon(correct ? AppIcons.check : AppIcons.close, size: 22, color: accent),
-            Expanded(child: Text(message, style: AppText.body15.bold.copyWith(color: correct ? AppColors.textPrimary : accent))),
-            AppButton(label: nextLabel, size: AppButtonSize.small, onPressed: onNext),
+            Text(title, style: AppText.caption12.bold.copyWith(color: correct ? Palette.lime02 : AppColors.error)),
+            Text(body, style: AppText.body13),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Figma `App/Learning/Know-buttons` — 카드 학습의 `몰라요` · `알아요`.
+///
+/// 같은 너비 두 칸, 간격 8, [AppButton] Large (보조 · 대표색).
+class AppKnowButtons extends StatelessWidget {
+  const AppKnowButtons({super.key, required this.onUnknown, required this.onKnown, this.unknownLabel = '몰라요', this.knownLabel = '알아요'});
+
+  final VoidCallback onUnknown;
+  final VoidCallback onKnown;
+  final String unknownLabel;
+  final String knownLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: AppSpacing.s8,
+      children: [
+        Expanded(
+          child: AppButton(label: unknownLabel, variant: AppButtonVariant.secondary, expanded: true, onPressed: onUnknown),
+        ),
+        Expanded(child: AppButton(label: knownLabel, expanded: true, onPressed: onKnown)),
+      ],
     );
   }
 }
