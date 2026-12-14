@@ -4,6 +4,7 @@ import '../../icons/app_icons.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
+import '../controls/app_button.dart';
 import '../controls/app_chip_button.dart';
 import 'app_card.dart';
 import 'app_ranking.dart';
@@ -14,23 +15,61 @@ import 'app_stats.dart';
 /// 보조배경 · 반경 8 · 위아래 16. 아바타 40, 이름(Body 14 Bold, 나는 `(나)`를 흐린문자로),
 /// 소속(Caption 11). [name]이 null이면 빈자리 — 흐린 아바타와 `기다리는 중`.
 class AppBattleSeat extends StatelessWidget {
-  const AppBattleSeat({super.key, this.name, this.subtitle, this.isMe = false, this.emptyLabel = '기다리는 중'});
+  const AppBattleSeat({
+    super.key,
+    this.name,
+    this.subtitle,
+    this.isMe = false,
+    this.isHost = false,
+    this.onKick,
+    this.emptyLabel = '기다리는 중',
+  });
 
   /// null이면 빈자리.
   final String? name;
   final String? subtitle;
   final bool isMe;
+
+  /// 왼쪽 위에 `방장` 꼬리표.
+  final bool isHost;
+
+  /// 방장이 볼 때 오른쪽 위 내보내기(×) 버튼.
+  final VoidCallback? onKick;
   final String emptyLabel;
 
   @override
   Widget build(BuildContext context) {
+    final seat = _seat();
+    if (!isHost && onKick == null) return seat;
+    return Stack(
+      children: [
+        seat,
+        if (isHost)
+          const Positioned(
+            top: AppSpacing.s8,
+            left: AppSpacing.s8,
+            child: AppTag('방장', background: AppColors.primary, foreground: AppColors.onPrimary),
+          ),
+        if (onKick != null)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: AppIconButton(
+              icon: AppIcons.removeParticipant,
+              tooltip: '$name 내보내기',
+              color: AppColors.textSecondary,
+              onPressed: onKick,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _seat() {
     final empty = name == null;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: empty ? AppColors.surface : AppColors.surfaceDisabled,
-        borderRadius: AppRadius.all(AppRadius.r8),
-      ),
+      decoration: BoxDecoration(color: empty ? AppColors.surface : AppColors.surfaceDisabled, borderRadius: AppRadius.all(AppRadius.r8)),
       child: MergeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -44,10 +83,16 @@ class AppBattleSeat extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text.rich(
-                    TextSpan(children: [
-                      TextSpan(text: name, style: AppText.body14.bold),
-                      if (isMe) TextSpan(text: ' (나)', style: AppText.body14.medium.copyWith(color: AppColors.textTertiary)),
-                    ]),
+                    TextSpan(
+                      children: [
+                        TextSpan(text: name, style: AppText.body14.bold),
+                        if (isMe)
+                          TextSpan(
+                            text: ' (나)',
+                            style: AppText.body14.medium.copyWith(color: AppColors.textTertiary),
+                          ),
+                      ],
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -228,10 +273,14 @@ class AppBattleStatusBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text.rich(TextSpan(children: [
-              TextSpan(text: '현재 ', style: AppText.body13.medium),
-              TextSpan(text: '$rank위', style: AppText.body13.extraBold),
-            ])),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '현재 ', style: AppText.body13.medium),
+                  TextSpan(text: '$rank위', style: AppText.body13.extraBold),
+                ],
+              ),
+            ),
           ),
           Text('${formatThousands(score)}점', style: AppText.body13.bold),
         ],
@@ -295,16 +344,15 @@ class AppLiveRankRow extends StatelessWidget {
     return Container(
       height: 36,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
-      decoration: BoxDecoration(
-        color: isMe ? PaletteAlpha.lime02A18 : null,
-        borderRadius: AppRadius.all(AppRadius.r4),
-      ),
+      decoration: BoxDecoration(color: isMe ? PaletteAlpha.lime02A18 : null, borderRadius: AppRadius.all(AppRadius.r4)),
       child: Row(
         spacing: AppSpacing.s8,
         children: [
           SizedBox(width: 16, child: Text('$rank', style: AppText.body13.bold)),
           const AppAvatar(size: 24),
-          Expanded(child: Text(name, style: AppText.body13.semiBold, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(name, style: AppText.body13.semiBold, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           if (gained != null) Text('+$gained', style: AppText.caption11.semiBold.copyWith(color: AppColors.textTertiary)),
           Text(formatThousands(score), style: AppText.body14.extraBold),
         ],
@@ -340,10 +388,7 @@ class AppBattleResultRow extends StatelessWidget {
     return Container(
       height: 40,
       padding: const EdgeInsets.only(left: AppSpacing.s12, right: AppSpacing.s4),
-      decoration: BoxDecoration(
-        color: isMe ? AppColors.surfaceDisabled : null,
-        borderRadius: AppRadius.all(AppRadius.r4),
-      ),
+      decoration: BoxDecoration(color: isMe ? AppColors.surfaceDisabled : null, borderRadius: AppRadius.all(AppRadius.r4)),
       child: Row(
         spacing: AppSpacing.s8,
         children: [
@@ -351,10 +396,15 @@ class AppBattleResultRow extends StatelessWidget {
           const AppAvatar(size: 24),
           Expanded(
             child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: name, style: AppText.body13.bold),
-                TextSpan(text: ' · $correctCount개 정답', style: AppText.caption11.copyWith(color: AppColors.textTertiary)),
-              ]),
+              TextSpan(
+                children: [
+                  TextSpan(text: name, style: AppText.body13.bold),
+                  TextSpan(
+                    text: ' · $correctCount개 정답',
+                    style: AppText.caption11.copyWith(color: AppColors.textTertiary),
+                  ),
+                ],
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

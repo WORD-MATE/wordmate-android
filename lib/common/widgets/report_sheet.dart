@@ -25,8 +25,9 @@ class ReportReason {
 
   /// Figma 대결 `신고`의 사유들.
   static const battle = [
-    ReportReason(code: 'OFFENSIVE_REACTION', label: '불쾌한 반응·닉네임'),
-    ReportReason(code: 'CHEATING', label: '부정행위 의심'),
+    ReportReason(code: 'CHEATING', label: '부정 행위 (매크로·비정상적으로 빠른 정답)'),
+    ReportReason(code: 'OFFENSIVE_REACTION', label: '불쾌한 리액션'),
+    ReportReason(code: 'INAPPROPRIATE_CONTENT', label: '부적절한 단어팩·단어'),
     ReportReason(code: 'OTHER', label: '기타', needsDetail: true),
   ];
 }
