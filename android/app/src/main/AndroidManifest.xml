@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="WORD MATE"
         android:name="${applicationName}"
@@ -24,6 +26,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- wordmate:// 공유 링크: 단어팩 공유(packs), 대결 초대(battle).
+                 앱 안에서는 lib/app/app_link.dart의 AppLink.parse로 해석한다.
+                 로그인 콜백(wordmate://callback)은 로그인 라이브러리가 따로 받도록 여기 넣지 않는다. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="wordmate" android:host="packs"/>
+                <data android:scheme="wordmate" android:host="battle"/>
+            </intent-filter>
+            <!-- Flutter 기본 딥링크 처리는 호스트를 버리고 경로만 라우터에 넘기므로 끄고 직접 처리한다. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
