@@ -34,8 +34,8 @@ class AppConfig {
     this.dataGsmRedirectUri = '',
   });
 
-  /// dev에서 서버 주소를 비웠을 때 쓰는 값. 안드로이드 에뮬레이터에서 PC의 `localhost:3000`.
-  static const devDefaultApiBaseUrl = 'http://10.0.2.2:3000';
+  /// dev에서 서버 주소를 비웠을 때 쓰는 값. 개발 서버.
+  static const devDefaultApiBaseUrl = 'https://wordmate-dev.https.gsmsv.site';
 
   /// 빌드 값(`--dart-define`)으로 만든다. [appVersion]은 `package_info_plus`로 읽은 값.
   ///

@@ -1,6 +1,6 @@
 {
   "APP_ENV": "dev",
-  "API_BASE_URL": "http://10.0.2.2:3000",
+  "API_BASE_URL": "https://wordmate-dev.https.gsmsv.site",
   "DATAGSM_CLIENT_ID": "",
   "DATAGSM_REDIRECT_URI": ""
 }
