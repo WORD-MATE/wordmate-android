@@ -9,7 +9,14 @@ flutter pub get
 flutter run --dart-define-from-file=config/dev.json
 ```
 
-`config/dev.json`의 서버 주소 기본값 `http://10.0.2.2:3000`은 안드로이드 에뮬레이터에서 PC의 `localhost:3000`입니다. 실제 기기나 개발 서버에 붙을 때는 `API_BASE_URL`을 바꿉니다.
+| 설정 파일 | 서버 |
+| --- | --- |
+| `config/dev.json` | 개발 서버 `https://wordmate-dev.https.gsmsv.site` |
+| `config/local.json` | PC에서 띄운 로컬 서버. 에뮬레이터에서 `http://10.0.2.2:3000`(PC의 `localhost:3000`) |
+| `config/prod.example.json` | 상용 서버 `https://wordmate-api.https.gsmsv.site` (아래 "빌드 설정" 참고) |
+
+- API 문서(스웨거): https://wordmate-dev.https.gsmsv.site/swagger-ui/index.html
+- 모니터링: https://wordmate-monitor.https.gsmsv.site/
 
 ## 빌드 설정
 
@@ -18,7 +25,7 @@ flutter run --dart-define-from-file=config/dev.json
 | 키                     | 설명                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------ |
 | `APP_ENV`              | `dev`(기본) / `prod`                                                           |
-| `API_BASE_URL`         | 서버 주소. dev에서 비우면 `http://10.0.2.2:3000`, prod에서는 https 주소가 필수 |
+| `API_BASE_URL`         | 서버 주소. dev에서 비우면 개발 서버, prod에서는 https 주소가 필수         |
 | `DATAGSM_CLIENT_ID`    | DataGSM OAuth 클라이언트 ID                                                    |
 | `DATAGSM_REDIRECT_URI` | DataGSM 로그인 뒤 돌아올 주소. 서버의 `DATAGSM_REDIRECT_URIS`에 있어야 함      |
 
