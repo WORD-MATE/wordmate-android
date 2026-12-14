@@ -14,7 +14,7 @@ Widget myTab(BuildContext context) => MyPageScreen(
       state: const ViewState.loading(),
       actions: MyPageActions(
         onEditProfile: () {},
-        onXpHistory: () {},
+        onXpHistory: () => _push(context, AppRoutes.xpHistory),
         onBadges: () => _push(context, AppRoutes.badges),
         onNotifications: () => _push(context, AppRoutes.notifications),
         onMenu: (m) => _push(context, switch (m) {
@@ -34,9 +34,9 @@ final Map<String, RouteBuilder> myRoutes = {
         MenuRow(icon: AppIcons.sentence, title: '오늘의 문장', onTap: () => _push(context, AppRoutes.morning)),
       ]),
   AppRoutes.myActivity: (context, args) => MyMenuScreen(title: '활동', onBack: () => Navigator.of(context).pop(), rows: [
-        MenuRow(icon: AppIcons.participant, title: '친구', onTap: () {}),
-        MenuRow(icon: AppIcons.starFilled, title: '업적', onTap: () {}),
-        MenuRow(icon: AppIcons.lightning, title: 'XP 적립 내역', onTap: () {}),
+        MenuRow(icon: AppIcons.participant, title: '친구', onTap: () => _push(context, AppRoutes.friends)),
+        MenuRow(icon: AppIcons.starFilled, title: '업적', onTap: () => _push(context, AppRoutes.achievements)),
+        MenuRow(icon: AppIcons.lightning, title: 'XP 적립 내역', onTap: () => _push(context, AppRoutes.xpHistory)),
       ]),
   AppRoutes.myAccount: (context, args) => MyMenuScreen(title: '계정', onBack: () => Navigator.of(context).pop(), rows: [
         MenuRow(icon: AppIcons.devices, title: '로그인 기기 관리', onTap: () => _push(context, AppRoutes.devices)),
