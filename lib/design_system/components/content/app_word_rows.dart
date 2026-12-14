@@ -18,6 +18,7 @@ class AppWordPackCard extends StatelessWidget {
     required this.wordCount,
     required this.progress,
     this.description,
+    this.shared = false,
     this.onTap,
   });
 
@@ -27,6 +28,9 @@ class AppWordPackCard extends StatelessWidget {
 
   /// 0~1. 1이면 완료 표시(Figma `Word-pack-complete`).
   final double progress;
+
+  /// 내 단어팩을 공유 중이면 `공유 중` 꼬리표.
+  final bool shared;
 
   final VoidCallback? onTap;
 
@@ -44,6 +48,7 @@ class AppWordPackCard extends StatelessWidget {
             spacing: AppSpacing.s4,
             children: [
               AppTag('$wordCount단어'),
+              if (shared) const AppTag('공유 중', background: AppColors.primary, foreground: AppColors.onPrimary),
               if (done)
                 const AppTag('완료', leading: AppIcon(AppIcons.completed), background: AppColors.primary, foreground: AppColors.onPrimary),
             ],
@@ -81,6 +86,8 @@ class AppVocabularyRow extends StatelessWidget {
     this.onSpeak,
     this.onToggleStar,
     this.onRevealMeaning,
+    this.onEdit,
+    this.onDelete,
   });
 
   final String term;
@@ -94,6 +101,10 @@ class AppVocabularyRow extends StatelessWidget {
   final VoidCallback? onSpeak;
   final VoidCallback? onToggleStar;
   final VoidCallback? onRevealMeaning;
+
+  /// 내 단어팩에서만: 단어 수정·삭제 버튼.
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +147,8 @@ class AppVocabularyRow extends StatelessWidget {
               color: starred ? AppColors.favorite : AppColors.textTertiary,
               onPressed: onToggleStar,
             ),
+          if (onEdit != null) AppIconButton(icon: AppIcons.edit, tooltip: '$term 수정', color: AppColors.textSecondary, onPressed: onEdit),
+          if (onDelete != null) AppIconButton(icon: AppIcons.delete, tooltip: '$term 삭제', color: AppColors.textSecondary, onPressed: onDelete),
         ],
       ),
     );
