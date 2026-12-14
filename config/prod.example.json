@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://<상용 서버 주소>",
+  "DATAGSM_CLIENT_ID": "<DataGSM 클라이언트 ID>",
+  "DATAGSM_REDIRECT_URI": "<DataGSM에 등록한 redirectUri>"
+}
