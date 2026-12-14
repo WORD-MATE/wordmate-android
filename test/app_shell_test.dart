@@ -19,9 +19,9 @@ void main() {
     expect(find.text('tab-ranking'), findsOneWidget);
   });
 
-  testWidgets('WordMateApp은 메인에서 시작한다', (tester) async {
+  testWidgets('WordMateApp은 로그인에서 시작한다', (tester) async {
     await tester.pumpWidget(const WordMateApp());
-    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.text('DataGSM으로 로그인'), findsOneWidget);
   });
 
   testWidgets('ViewStateBuilder는 상태별로 로딩·오류·빈 화면·내용을 그린다', (tester) async {
