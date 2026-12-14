@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/auth_session.dart';
+import '../../app/api_loader.dart';
 import '../../app/app_services.dart';
 import '../../app/routes.dart';
 import '../../common/view_state.dart';
@@ -11,6 +12,7 @@ import 'policy_detail_screen.dart';
 import 'start_destination.dart';
 import 'startup_screen.dart';
 import 'terms_agreement_screen.dart';
+import 'terms_models.dart';
 
 /// 로그인 화면에 보여 줄 로그아웃 안내. 사용자가 직접 로그아웃했으면 없다.
 String? signOutMessage(SignOutReason? reason) => switch (reason) {
@@ -64,9 +66,16 @@ final Map<String, RouteBuilder> authRoutes = {
         onOpenPolicy: (p) => Navigator.of(context).pushNamed(AppRoutes.policy, arguments: p),
         onSubmit: (_) => AppRouter.toMain(context),
       ),
-  AppRoutes.policy: (context, args) => PolicyDetailScreen(
-        state: const ViewState.loading(),
+  AppRoutes.policy: (context, args) {
+    final type = args is PolicySummary ? args.id : appPolicies.first.id;
+    return ApiLoader<PolicyDocument>(
+      load: (api) => fetchPolicy(api, type),
+      builder: (context, state, reload) => PolicyDetailScreen(
+        state: state,
+        onRetry: reload,
         onBack: () => Navigator.of(context).pop(),
         onAgree: () => Navigator.of(context).pop(true),
       ),
+    );
+  },
 };

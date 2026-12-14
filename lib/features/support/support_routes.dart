@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../app/api_loader.dart';
 import '../../app/routes.dart';
 import '../../common/view_state.dart';
+import '../auth/terms_models.dart';
+import 'support_models.dart';
 import 'support_screens.dart';
 
 final Map<String, RouteBuilder> supportRoutes = {
@@ -14,14 +17,19 @@ final Map<String, RouteBuilder> supportRoutes = {
         state: const ViewState.loading(),
         onBack: () => Navigator.of(context).pop(),
       ),
-  AppRoutes.support: (context, args) => SupportScreen(
-        faqs: const ViewState.loading(),
-        inquiries: const ViewState.loading(),
-        onBack: () => Navigator.of(context).pop(),
-        onSubmit: (_) {},
+  AppRoutes.support: (context, args) => ApiLoader<List<FaqEntry>>(
+        load: fetchFaqs,
+        builder: (context, faqs, reload) => SupportScreen(
+          faqs: faqs,
+          // TODO(server): 1:1 문의는 로그인이 필요하다. GET /inquiries · POST /inquiries.
+          inquiries: const ViewState.loading(),
+          onRetry: reload,
+          onBack: () => Navigator.of(context).pop(),
+          onSubmit: (_) {},
+        ),
       ),
   AppRoutes.policies: (context, args) => PoliciesScreen(
-        state: const ViewState.loading(),
+        state: const ViewState.data(appPolicies),
         onBack: () => Navigator.of(context).pop(),
         onOpen: (p) => Navigator.of(context).pushNamed(AppRoutes.policy, arguments: p),
       ),

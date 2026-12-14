@@ -1,3 +1,7 @@
+import '../../api/api_client.dart';
+import '../../api/api_exception.dart';
+import '../../api/json_reader.dart';
+
 /// 공지 목록 한 줄 (`GET /notices`).
 class NoticeSummary {
   const NoticeSummary({required this.id, required this.title, required this.date, this.pinned = false, this.isNew = false});
@@ -25,9 +29,22 @@ class NoticeDetail {
 class FaqEntry {
   const FaqEntry({required this.question, required this.answer});
 
+  factory FaqEntry.fromJson(Object? json) {
+    final map = JsonReader.map(json, 'Faq');
+    return FaqEntry(question: JsonReader.string(map, 'question'), answer: JsonReader.string(map, 'answer'));
+  }
+
   final String question;
   final String answer;
 }
+
+/// FAQ 목록 (`GET /faqs`). 로그인 없이 부르고, 서버가 분류·순서대로 정렬해 준다.
+Future<List<FaqEntry>> fetchFaqs(ApiClient api) => api
+    .send('GET', '/faqs', authenticated: false)
+    .then((json) => switch (json) {
+          final List<Object?> items => [for (final item in items) FaqEntry.fromJson(item)],
+          _ => throw const ResponseFormatException('FaqList: 배열이 아님'),
+        });
 
 /// 1:1 문의 유형.
 enum InquiryType {
