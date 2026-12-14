@@ -40,7 +40,7 @@ void main() {
     expect(sent.body, isEmpty);
   });
 
-  test('본문은 JSON으로, Idempotency-Key와 추가 헤더를 함께 보낸다', () async {
+  test('본문은 JSON으로, Idempotency-Key와 함께 보낸다', () async {
     late http.Request sent;
     final api = _client((request) async {
       sent = request;
@@ -52,14 +52,13 @@ void main() {
       '/battles/rooms',
       body: {'packId': 'p1', 'title': '한글'},
       idempotencyKey: 'key-1',
-      headers: {'Authorization': 'Bearer t'},
     );
 
     expect(result, isNull);
     expect(sent.headers['Content-Type'], startsWith('application/json'));
     expect(jsonDecode(sent.body), {'packId': 'p1', 'title': '한글'});
     expect(sent.headers['Idempotency-Key'], 'key-1');
-    expect(sent.headers['Authorization'], 'Bearer t');
+    expect(sent.headers.containsKey('Authorization'), isFalse);
   });
 
   test('2xx가 아니면 서버 오류 본문을 ServerException으로 바꾼다', () async {
