@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wordmate/app/app.dart';
 import 'package:wordmate/app/main_shell.dart';
 import 'package:wordmate/common/view_state.dart';
-import 'package:wordmate/config/app_config.dart';
 import 'package:wordmate/common/widgets/state_views.dart';
 import 'package:wordmate/design_system/design_system.dart';
 
@@ -18,13 +16,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('랭킹'));
     await tester.pump();
     expect(find.text('tab-ranking'), findsOneWidget);
-  });
-
-  testWidgets('WordMateApp은 로그인에서 시작한다', (tester) async {
-    await tester.pumpWidget(const WordMateApp(
-      config: AppConfig(environment: AppEnvironment.dev, apiBaseUrl: 'http://localhost', appVersion: '1.0.0'),
-    ));
-    expect(find.text('DataGSM으로 로그인'), findsOneWidget);
   });
 
   testWidgets('ViewStateBuilder는 상태별로 로딩·오류·빈 화면·내용을 그린다', (tester) async {

@@ -24,6 +24,10 @@ abstract final class AppRoutes {
   static const main = '/';
 
   // 인증
+  /// 앱 시작. 로그인 상태를 확인하고 처음 화면으로 보낸다.
+  static const start = '/start';
+
+  /// 인자: 로그아웃된 이유(`SignOutReason`). 있으면 안내 문구를 보여 준다.
   static const login = '/login';
   static const terms = '/terms';
 
@@ -106,7 +110,7 @@ abstract final class AppRoutes {
 /// 서버 연결 전 단계라 데이터가 필요한 화면에는 모두 `ViewState.loading()`을 넘긴다.
 /// 서버를 연결할 때 기능별 `*_routes.dart`에서 화면별 컨트롤러를 붙인다.
 abstract final class AppRouter {
-  static const initialRoute = AppRoutes.login;
+  static const initialRoute = AppRoutes.start;
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final builder = _builders[settings.name];
@@ -117,6 +121,10 @@ abstract final class AppRouter {
   /// 로그인 이후 메인으로 가며 앞 화면을 모두 지운다.
   static void toMain(BuildContext context, [MainTab tab = MainTab.home]) =>
       Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.main, (_) => false, arguments: tab);
+
+  /// 앞 화면을 모두 지우고 [route]로 간다.
+  static void reset(BuildContext context, String route, {Object? arguments}) =>
+      Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false, arguments: arguments);
 
   /// 하단 탭 화면.
   static final Map<MainTab, WidgetBuilder> tabs = {

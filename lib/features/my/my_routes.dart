@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_services.dart';
 import '../../app/routes.dart';
 import '../../common/view_state.dart';
 import '../../common/widgets/menu_list.dart';
@@ -41,9 +42,9 @@ final Map<String, RouteBuilder> myRoutes = {
   AppRoutes.myAccount: (context, args) => MyMenuScreen(title: '계정', onBack: () => Navigator.of(context).pop(), rows: [
         MenuRow(icon: AppIcons.devices, title: '로그인 기기 관리', onTap: () => _push(context, AppRoutes.devices)),
         MenuRow(icon: AppIcons.logout, title: '로그아웃', onTap: () async {
-          if (await showLogoutSheet(context) && context.mounted) {
-            Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
-          }
+          if (!await showLogoutSheet(context) || !context.mounted) return;
+          await AppServicesScope.of(context).logout();
+          if (context.mounted) AppRouter.reset(context, AppRoutes.login);
         }),
         MenuRow(icon: AppIcons.deleteAccount, title: '회원 탈퇴', onTap: () => showWithdrawSheet(context)),
       ]),

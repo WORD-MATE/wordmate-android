@@ -1,26 +1,68 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
+import '../api/auth_session.dart';
 import '../design_system/design_system.dart';
+import 'app_services.dart';
 import 'routes.dart';
 
-class WordMateApp extends StatelessWidget {
-  const WordMateApp({super.key, required this.config, this.initialRoute = AppRouter.initialRoute});
+class WordMateApp extends StatefulWidget {
+  const WordMateApp({super.key, required this.services, this.initialRoute = AppRouter.initialRoute});
 
-  /// 빌드 설정. 하위 위젯은 [AppConfig.of]로 꺼낸다.
-  final AppConfig config;
+  /// 서버 연결. 하위 위젯은 [AppServicesScope.of]로 꺼낸다.
+  final AppServices services;
 
   final String initialRoute;
 
   @override
+  State<WordMateApp> createState() => _WordMateAppState();
+}
+
+class _WordMateAppState extends State<WordMateApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<SignOutReason>? _signedOut;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(WordMateApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.services != widget.services) _listen();
+  }
+
+  void _listen() {
+    _signedOut?.cancel();
+    _signedOut = widget.services.session.signedOut.listen(_onSignedOut);
+  }
+
+  /// 토큰 만료 등으로 강제 로그아웃되면 어느 화면에 있든 로그인 화면으로 보낸다.
+  /// 사용자가 직접 로그아웃한 경우는 그 화면이 이동을 맡는다.
+  void _onSignedOut(SignOutReason reason) {
+    if (reason == SignOutReason.userRequested) return;
+    _navigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false, arguments: reason);
+  }
+
+  @override
+  void dispose() {
+    _signedOut?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AppConfigScope(
-      config: config,
+    return AppServicesScope(
+      services: widget.services,
       child: MaterialApp(
         title: 'WORD MATE',
         debugShowCheckedModeBanner: false,
+        navigatorKey: _navigatorKey,
         theme: buildAppTheme(),
-        initialRoute: initialRoute,
+        initialRoute: widget.initialRoute,
         onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     );
