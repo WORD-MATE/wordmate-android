@@ -28,7 +28,7 @@ final Map<String, RouteBuilder> wordPackRoutes = {
       words: const ViewState.loading(),
       actions: WordPackDetailActions(
         onBack: () => Navigator.of(context).pop(),
-        onStudy: () {},
+        onStudy: () => Navigator.of(context).pushNamed(AppRoutes.studySetup, arguments: summary?.id),
         onSpeak: (_) {},
         onToggleStar: (_) {},
         onAddWords: () => Navigator.of(context).pushNamed(AppRoutes.wordAdd, arguments: summary?.id),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/auth/auth_routes.dart';
 import '../features/home/home_routes.dart';
+import '../features/study/study_routes.dart';
 import '../features/word_packs/word_pack_routes.dart';
 import 'main_shell.dart';
 
@@ -31,6 +32,15 @@ abstract final class AppRoutes {
 
   /// 인자: 단어팩 ID(String).
   static const wordAdd = '/word-packs/add-words';
+
+  // 학습
+  /// 인자: 단어팩 ID(String).
+  static const studySetup = '/study/setup';
+
+  /// 인자: `StudyOptions`.
+  static const studyQuiz = '/study/quiz';
+  static const flashcard = '/study/flashcard';
+  static const studyResult = '/study/result';
 }
 
 /// 경로 이름으로 화면을 만든다.
@@ -62,5 +72,6 @@ abstract final class AppRouter {
     ...authRoutes,
     ...homeRoutes,
     ...wordPackRoutes,
+    ...studyRoutes,
   };
 }
