@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../features/auth/auth_routes.dart';
 import '../features/battle/battle_routes.dart';
 import '../features/home/home_routes.dart';
+import '../features/my/my_routes.dart';
 import '../features/ranking/ranking_routes.dart';
 import '../features/review/review_routes.dart';
 import '../features/study/study_routes.dart';
@@ -65,6 +66,15 @@ abstract final class AppRoutes {
 
   // 랭킹
   static const badges = '/ranking/badges';
+
+  // 마이
+  static const myStudy = '/my/study';
+  static const myActivity = '/my/activity';
+  static const myAccount = '/my/account';
+  static const mySupport = '/my/support';
+  static const settings = '/my/settings';
+  static const notificationSettings = '/my/settings/notifications';
+  static const devices = '/my/devices';
 }
 
 /// 경로 이름으로 화면을 만든다.
@@ -91,6 +101,7 @@ abstract final class AppRouter {
     MainTab.wordPacks: wordPacksTab,
     MainTab.battle: battleTab,
     MainTab.ranking: rankingTab,
+    MainTab.my: myTab,
   };
 
   static final Map<String, RouteBuilder> _builders = {
@@ -102,5 +113,6 @@ abstract final class AppRouter {
     ...reviewRoutes,
     ...battleRoutes,
     ...rankingRoutes,
+    ...myRoutes,
   };
 }
