@@ -1,0 +1,129 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show SocketException;
+import 'dart:math';
+
+import 'package:http/http.dart' as http;
+
+import '../config/app_config.dart';
+import 'api_exception.dart';
+
+/// 서버 API 클라이언트.
+///
+/// - 모든 요청에 `X-Client-Platform`·`X-Client-Version`을 붙인다.
+/// - 본문은 JSON으로 보내고, 응답은 디코딩한 JSON(`Map`·`List` 등)으로 돌려준다. 204면 null.
+/// - 실패하면 [ApiException]을 던진다: 2xx가 아니면 [ServerException], 서버에 닿지 못하면
+///   [NetworkException], 성공 응답이 JSON이 아니면 [ResponseFormatException].
+///
+/// ```dart
+/// final page = CursorPage.fromJson(
+///   await api.get('/packs', query: {'size': 20}),
+///   WordPackSummary.fromJson,
+/// );
+/// await api.post('/battles/rooms', body: {...}, idempotencyKey: ApiClient.newIdempotencyKey());
+/// ```
+class ApiClient {
+  ApiClient({
+    required this.config,
+    http.Client? httpClient,
+    this.timeout = const Duration(seconds: 15),
+  }) : _http = httpClient ?? http.Client();
+
+  final AppConfig config;
+  final http.Client _http;
+
+  /// 요청 하나가 끝날 때까지 기다리는 최대 시간.
+  final Duration timeout;
+
+  /// 서버가 받는 플랫폼 값.
+  static const platform = 'ANDROID';
+
+  Future<Object?> get(String path, {Map<String, Object?>? query}) => send('GET', path, query: query);
+
+  Future<Object?> post(String path, {Object? body, Map<String, Object?>? query, String? idempotencyKey}) =>
+      send('POST', path, body: body, query: query, idempotencyKey: idempotencyKey);
+
+  Future<Object?> put(String path, {Object? body, String? idempotencyKey}) =>
+      send('PUT', path, body: body, idempotencyKey: idempotencyKey);
+
+  Future<Object?> patch(String path, {Object? body, String? idempotencyKey}) =>
+      send('PATCH', path, body: body, idempotencyKey: idempotencyKey);
+
+  Future<Object?> delete(String path, {Object? body, Map<String, Object?>? query}) =>
+      send('DELETE', path, body: body, query: query);
+
+  /// 요청을 보내고 응답 JSON을 돌려준다.
+  ///
+  /// [query]의 null 값은 빼고, 나머지는 `toString()`으로 보낸다.
+  /// [idempotencyKey]를 주면 `Idempotency-Key`로 보낸다. 같은 요청을 다시 보낼 때는 같은 키를 쓴다.
+  /// [headers]는 기본 헤더 위에 덧붙인다(인증 헤더 등).
+  Future<Object?> send(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+    String? idempotencyKey,
+    Map<String, String>? headers,
+  }) async {
+    final request = http.Request(method, uri(path, query));
+    request.headers.addAll({
+      'Accept': 'application/json',
+      'X-Client-Platform': platform,
+      'X-Client-Version': config.appVersion,
+      'Idempotency-Key': ?idempotencyKey,
+      ...?headers,
+    });
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+
+    final http.Response response;
+    try {
+      // 연결·응답 본문 받기까지 모두 [timeout] 안에 끝나야 한다.
+      response = await _http.send(request).then(http.Response.fromStream).timeout(timeout);
+    } on TimeoutException catch (e) {
+      throw NetworkException(timedOut: true, cause: e);
+    } on SocketException catch (e) {
+      throw NetworkException(cause: e);
+    } on http.ClientException catch (e) {
+      throw NetworkException(cause: e);
+    }
+
+    final text = utf8.decode(response.bodyBytes, allowMalformed: true);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ServerException.fromResponse(response.statusCode, text);
+    }
+    if (response.statusCode == 204 || text.isEmpty) return null;
+    try {
+      return jsonDecode(text);
+    } on FormatException catch (e) {
+      throw ResponseFormatException('$method $path: JSON이 아님 (${e.message})');
+    }
+  }
+
+  /// [path]를 서버 주소에 붙인다. [path]는 `/`로 시작한다.
+  Uri uri(String path, [Map<String, Object?>? query]) {
+    assert(path.startsWith('/'), 'path는 /로 시작해야 합니다: $path');
+    final params = {
+      for (final entry in (query ?? const {}).entries)
+        if (entry.value != null) entry.key: entry.value.toString(),
+    };
+    final base = Uri.parse('${config.apiBaseUrl}$path');
+    return params.isEmpty ? base : base.replace(queryParameters: {...base.queryParameters, ...params});
+  }
+
+  void close() => _http.close();
+
+  static final _random = Random.secure();
+
+  /// `Idempotency-Key`로 쓸 UUID v4.
+  static String newIdempotencyKey() {
+    final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // 버전 4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 변형
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
+        '${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+}
